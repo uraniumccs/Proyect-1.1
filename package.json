@@ -1,0 +1,10 @@
+{
+  "name": "trivia-entre-amigos",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Juego de trivia y votación para amigos, en Vercel con base de datos Postgres (Neon).",
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.0"
+  }
+}
