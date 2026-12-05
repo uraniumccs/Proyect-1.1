@@ -2,7 +2,15 @@
 // Los archivos que empiezan con "_" no se publican como endpoints en Vercel.
 import { neon } from '@neondatabase/serverless';
 
-const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+// Vercel puede crear la variable con un prefijo (por ejemplo STORAGE_DATABASE_URL), así que se acepta cualquiera.
+function findUrl() {
+  const env = process.env;
+  if (env.DATABASE_URL) return env.DATABASE_URL;
+  if (env.POSTGRES_URL) return env.POSTGRES_URL;
+  const key = Object.keys(env).find(k => /(^|_)(DATABASE_URL|POSTGRES_URL)$/.test(k) && /^postgres(ql)?:\/\//.test(env[k] || ''));
+  return key ? env[key] : '';
+}
+const url = findUrl();
 export const sql = url ? neon(url) : null;
 
 let ready = null;
