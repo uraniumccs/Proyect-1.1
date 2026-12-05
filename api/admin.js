@@ -1,5 +1,5 @@
 // POST /api/admin  (encabezado x-admin-password = variable ADMIN_PASSWORD de Vercel)
-// Acciones: check, list, create, update, delete, up, meta, export, reset
+// Acciones: check, list, create, update, toggle, delete, meta, export, reset
 import { sql, ensure, send, fail, body, cleanText } from './_db.js';
 import { timingSafeEqual } from 'node:crypto';
 
@@ -11,16 +11,16 @@ function isAdmin(req) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-function readQuestion(b) {
-  const text = cleanText(b.text, 200);
-  const options = (Array.isArray(b.options) ? b.options : []).map(o => cleanText(o, 120)).filter(Boolean);
-  const correct = b.correct === null || b.correct === '' || b.correct === undefined ? null : Number(b.correct);
-  if (!text) throw new Error('Escribe la pregunta.');
-  if (options.length < 2 || options.length > 6) throw new Error('Escribe entre 2 y 6 alternativas.');
-  if (correct !== null && !(Number.isInteger(correct) && correct >= 0 && correct < options.length)) throw new Error('La respuesta correcta no es válida.');
-  return { text, options, correct };
+function readSeries(b) {
+  const name = cleanText(b.name, 80);
+  const platform = cleanText(b.platform, 40);
+  const year = b.year === '' || b.year === null || b.year === undefined ? null : Number(b.year);
+  if (!name) throw new UserError('Escribe el nombre de la serie.');
+  if (year !== null && !(Number.isInteger(year) && year >= 1940 && year <= 2100)) throw new UserError('El año no es válido.');
+  return { name, platform, year };
 }
 
+class UserError extends Error {}
 const csvCell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
 
 export default async function handler(req, res) {
@@ -37,41 +37,33 @@ export default async function handler(req, res) {
         return send(res, 200, { ok: true });
 
       case 'list': {
-        const rows = await sql`SELECT id, text, options, correct FROM questions ORDER BY position, id`;
-        return send(res, 200, { questions: rows });
+        const rows = await sql`SELECT s.id, s.name, s.platform, s.year, s.active,
+            (SELECT count(*)::int FROM games g WHERE g.winner_id = s.id) AS votes
+          FROM series s ORDER BY s.platform, s.name`;
+        const [{ players }] = await sql`SELECT count(*)::int AS players FROM games`;
+        return send(res, 200, { series: rows, players });
       }
 
       case 'create': {
-        const q = readQuestion(b);
-        await sql`INSERT INTO questions (text, options, correct, position)
-          VALUES (${q.text}, ${JSON.stringify(q.options)}::jsonb, ${q.correct},
-                  (SELECT coalesce(max(position), 0) + 1 FROM questions))`;
+        const s = readSeries(b);
+        await sql`INSERT INTO series (name, platform, year) VALUES (${s.name}, ${s.platform}, ${s.year})`;
         return send(res, 200, { ok: true });
       }
 
       case 'update': {
-        const q = readQuestion(b);
-        await sql`UPDATE questions SET text = ${q.text}, options = ${JSON.stringify(q.options)}::jsonb,
-          correct = ${q.correct} WHERE id = ${id}`;
-        // Si se quitaron alternativas, se borran los votos que quedaron fuera de rango.
-        await sql`DELETE FROM votes WHERE question_id = ${id} AND option >= ${q.options.length}`;
+        const s = readSeries(b);
+        await sql`UPDATE series SET name = ${s.name}, platform = ${s.platform}, year = ${s.year} WHERE id = ${id}`;
         return send(res, 200, { ok: true });
       }
+
+      case 'toggle':
+        await sql`UPDATE series SET active = NOT active WHERE id = ${id}`;
+        return send(res, 200, { ok: true });
 
       case 'delete':
-        await sql`DELETE FROM questions WHERE id = ${id}`;
+        // Borra también las partidas y duelos donde aparecía esa serie.
+        await sql`DELETE FROM series WHERE id = ${id}`;
         return send(res, 200, { ok: true });
-
-      case 'up': {
-        const rows = await sql`SELECT id, position FROM questions ORDER BY position, id`;
-        const i = rows.findIndex(r => r.id === id);
-        if (i > 0) {
-          // Renumera todo para que las posiciones queden limpias, intercambiando las dos.
-          [rows[i - 1], rows[i]] = [rows[i], rows[i - 1]];
-          for (let k = 0; k < rows.length; k++) await sql`UPDATE questions SET position = ${k + 1} WHERE id = ${rows[k].id}`;
-        }
-        return send(res, 200, { ok: true });
-      }
 
       case 'meta': {
         const title = cleanText(b.title, 60), subtitle = cleanText(b.subtitle, 120);
@@ -83,29 +75,33 @@ export default async function handler(req, res) {
       }
 
       case 'export': {
-        const rows = await sql`SELECT p.alias, q.text, q.options, q.correct, v.option, v.updated_at
-          FROM votes v JOIN players p ON p.id = v.player_id JOIN questions q ON q.id = v.question_id
-          ORDER BY q.position, p.alias`;
-        const lines = [['persona', 'pregunta', 'alternativa', 'correcta', 'fecha'].map(csvCell).join(',')];
+        const rows = await sql`SELECT p.alias, d.round, w.name AS winner, w.platform AS wp, l.name AS loser, l.platform AS lp,
+            c.name AS champion, d.created_at
+          FROM duels d
+          JOIN players p ON p.id = d.player_id
+          JOIN series w ON w.id = d.winner_id
+          JOIN series l ON l.id = d.loser_id
+          LEFT JOIN games g ON g.player_id = d.player_id
+          LEFT JOIN series c ON c.id = g.winner_id
+          ORDER BY p.alias, d.player_id, d.round`;
+        const lines = [['persona', 'duelo', 'eligió', 'plataforma', 'descartó', 'plataforma descartada', 'favorita final', 'fecha'].map(csvCell).join(',')];
         for (const r of rows) {
-          lines.push([
-            r.alias || 'Sin nombre', r.text, r.options[r.option],
-            r.correct === null ? '' : (r.option === r.correct ? 'sí' : 'no'),
-            new Date(r.updated_at).toLocaleString('es-CL', { timeZone: 'America/Santiago' }),
-          ].map(csvCell).join(','));
+          lines.push([r.alias || 'Sin nombre', r.round, r.winner, r.wp, r.loser, r.lp, r.champion || '',
+            new Date(r.created_at).toLocaleString('es-CL', { timeZone: 'America/Santiago' })].map(csvCell).join(','));
         }
         return send(res, 200, { csv: lines.join('\n'), count: rows.length });
       }
 
       case 'reset':
-        await sql`DELETE FROM votes`;
+        await sql`DELETE FROM duels`;
+        await sql`DELETE FROM games`;
         return send(res, 200, { ok: true });
 
       default:
         return send(res, 400, { error: 'Acción desconocida' });
     }
   } catch (e) {
-    if (/^(Escribe|La respuesta)/.test(e.message)) return send(res, 400, { error: e.message });
+    if (e instanceof UserError) return send(res, 400, { error: e.message });
     fail(res, e);
   }
 }

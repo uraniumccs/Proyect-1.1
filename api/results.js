@@ -1,5 +1,5 @@
-// GET /api/results?playerId=... → conteo de votos, ranking y los votos propios.
-// La respuesta correcta solo se entrega para las preguntas que ese jugador ya respondió.
+// GET /api/results?playerId=...
+// Los resultados del grupo solo se entregan a quien ya terminó su partida.
 import { sql, ensure, send, fail, validPlayer } from './_db.js';
 
 export default async function handler(req, res) {
@@ -7,40 +7,42 @@ export default async function handler(req, res) {
   try {
     await ensure();
     const pid = validPlayer(req.query.playerId) ? req.query.playerId : '';
+    const [{ players }] = await sql`SELECT count(*)::int AS players FROM games`;
+    const me = pid ? await sql`SELECT p.alias, g.winner_id, g.rounds, g.updated_at
+      FROM games g JOIN players p ON p.id = g.player_id WHERE g.player_id = ${pid}` : [];
+    const alias = pid ? ((await sql`SELECT alias FROM players WHERE id = ${pid}`)[0]?.alias || '') : '';
 
-    const counts = await sql`SELECT question_id, option, count(*)::int AS n
-      FROM votes GROUP BY question_id, option`;
-    const [{ players }] = await sql`SELECT count(DISTINCT player_id)::int AS players FROM votes`;
-    const [{ graded }] = await sql`SELECT count(*)::int AS graded FROM questions WHERE correct IS NOT NULL`;
+    if (!me.length) return send(res, 200, { played: false, players, alias });
 
-    let board = [];
-    if (graded > 0) {
-      const rows = await sql`SELECT p.id, p.alias,
-          count(*) FILTER (WHERE v.option = q.correct)::int AS points
-        FROM votes v
-        JOIN players p ON p.id = v.player_id
-        JOIN questions q ON q.id = v.question_id
-        WHERE q.correct IS NOT NULL
-        GROUP BY p.id, p.alias
-        ORDER BY points DESC, min(v.updated_at) ASC
-        LIMIT 20`;
-      board = rows.map(r => ({ alias: r.alias || 'Sin nombre', points: r.points, me: r.id === pid }));
-    }
+    // Cuántas personas eligieron cada serie como su favorita.
+    const champions = await sql`SELECT s.id, s.name, s.platform, s.year, count(g.player_id)::int AS votes
+      FROM series s LEFT JOIN games g ON g.winner_id = s.id
+      GROUP BY s.id HAVING s.active OR count(g.player_id) > 0
+      ORDER BY votes DESC, s.name`;
 
-    let mine = { alias: '', answers: {} }, correct = {};
-    if (pid) {
-      const p = await sql`SELECT alias FROM players WHERE id = ${pid}`;
-      const mv = await sql`SELECT v.question_id, v.option, q.correct
-        FROM votes v JOIN questions q ON q.id = v.question_id WHERE v.player_id = ${pid}`;
-      mine.alias = p[0]?.alias || '';
-      for (const r of mv) {
-        mine.answers[r.question_id] = r.option;
-        if (r.correct !== null) correct[r.question_id] = r.correct;
-      }
-    }
+    // Duelos ganados y perdidos por cada serie, sumando a todos los jugadores.
+    const duelStats = await sql`SELECT s.id,
+        coalesce(w.n, 0)::int AS wins, coalesce(l.n, 0)::int AS losses
+      FROM series s
+      LEFT JOIN (SELECT winner_id AS id, count(*) AS n FROM duels GROUP BY winner_id) w ON w.id = s.id
+      LEFT JOIN (SELECT loser_id AS id, count(*) AS n FROM duels GROUP BY loser_id) l ON l.id = s.id`;
 
-    const c = {};
-    for (const r of counts) (c[r.question_id] ||= {})[r.option] = r.n;
-    send(res, 200, { counts: c, players, graded, board, mine, correct });
+    const platforms = await sql`SELECT s.platform, count(*)::int AS votes
+      FROM games g JOIN series s ON s.id = g.winner_id
+      GROUP BY s.platform ORDER BY votes DESC, s.platform`;
+
+    const picks = await sql`SELECT p.alias, s.name, s.platform, g.player_id = ${pid} AS me
+      FROM games g JOIN players p ON p.id = g.player_id JOIN series s ON s.id = g.winner_id
+      ORDER BY g.updated_at DESC LIMIT 100`;
+
+    // El camino del jugador: con cuántos duelos ganados terminó cada serie que pasó por su partida.
+    const path = await sql`SELECT round, winner_id, loser_id FROM duels WHERE player_id = ${pid} ORDER BY round`;
+
+    send(res, 200, {
+      played: true, players, alias,
+      mine: { winner: me[0].winner_id, rounds: me[0].rounds, path },
+      champions, duelStats, platforms,
+      picks: picks.map(p => ({ alias: p.alias || 'Sin nombre', name: p.name, platform: p.platform, me: p.me })),
+    });
   } catch (e) { fail(res, e); }
 }

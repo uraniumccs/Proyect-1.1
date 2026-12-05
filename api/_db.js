@@ -7,7 +7,7 @@ export const sql = url ? neon(url) : null;
 
 let ready = null;
 
-// Crea las tablas la primera vez (y agrega preguntas de ejemplo si está vacía).
+// Crea las tablas la primera vez (y carga series de ejemplo si está vacía).
 export function ensure() {
   if (!sql) {
     return Promise.reject(new Error('Falta DATABASE_URL: conecta una base de datos Neon al proyecto en Vercel y vuelve a publicar.'));
@@ -16,13 +16,33 @@ export function ensure() {
   return ready;
 }
 
+// Series de ejemplo: el anfitrión puede editarlas desde el panel.
+const SAMPLE = [
+  ['Los Soprano', 'HBO', 1999],
+  ['The Wire', 'HBO', 2002],
+  ['Game of Thrones', 'HBO', 2011],
+  ['Succession', 'HBO', 2018],
+  ['Chernobyl', 'HBO', 2019],
+  ['The Last of Us', 'HBO', 2023],
+  ['Stranger Things', 'Netflix', 2016],
+  ['Dark', 'Netflix', 2017],
+  ['El juego del calamar', 'Netflix', 2021],
+  ['Breaking Bad', 'AMC', 2008],
+  ['Yellowstone', 'Paramount', 2018],
+  ['The Boys', 'Prime Video', 2019],
+  ['The Mandalorian', 'Disney+', 2019],
+  ['Shōgun', 'Disney+', 2024],
+  ['Severance', 'Apple TV+', 2022],
+  ['Ted Lasso', 'Apple TV+', 2020],
+];
+
 async function init() {
-  await sql`CREATE TABLE IF NOT EXISTS questions (
+  await sql`CREATE TABLE IF NOT EXISTS series (
     id SERIAL PRIMARY KEY,
-    text TEXT NOT NULL,
-    options JSONB NOT NULL,
-    correct INT,
-    position INT NOT NULL DEFAULT 0,
+    name TEXT NOT NULL,
+    platform TEXT NOT NULL DEFAULT '',
+    year INT,
+    active BOOLEAN NOT NULL DEFAULT true,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
   )`;
   await sql`CREATE TABLE IF NOT EXISTS players (
@@ -30,32 +50,33 @@ async function init() {
     alias TEXT NOT NULL DEFAULT '',
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
   )`;
-  await sql`CREATE TABLE IF NOT EXISTS votes (
-    player_id TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
-    question_id INT NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
-    option INT NOT NULL,
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    PRIMARY KEY (player_id, question_id)
+  // Una partida terminada por jugador (si juega de nuevo, se reemplaza).
+  await sql`CREATE TABLE IF NOT EXISTS games (
+    player_id TEXT PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
+    winner_id INT NOT NULL REFERENCES series(id) ON DELETE CASCADE,
+    rounds INT NOT NULL DEFAULT 0,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
   )`;
+  // Cada elección: qué serie ganó y cuál perdió el duelo.
+  await sql`CREATE TABLE IF NOT EXISTS duels (
+    id SERIAL PRIMARY KEY,
+    player_id TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+    round INT NOT NULL,
+    winner_id INT NOT NULL REFERENCES series(id) ON DELETE CASCADE,
+    loser_id INT NOT NULL REFERENCES series(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`;
+  await sql`CREATE INDEX IF NOT EXISTS duels_player ON duels (player_id)`;
   await sql`CREATE TABLE IF NOT EXISTS settings (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
   )`;
 
-  // Solo la primera vez: preguntas de ejemplo para que el juego no parta vacío.
-  const first = await sql`INSERT INTO settings (key, value) VALUES ('seeded', '1')
+  const first = await sql`INSERT INTO settings (key, value) VALUES ('seeded_series', '1')
     ON CONFLICT (key) DO NOTHING RETURNING key`;
   if (first.length) {
-    const samples = [
-      ['¿Cuál es el río más largo de Chile?', ['Biobío', 'Loa', 'Maule', 'Baker'], 1],
-      ['¿Cuántos planetas tiene el sistema solar?', ['7', '8', '9', '10'], 1],
-      ['¿En qué año llegó el ser humano a la Luna?', ['1965', '1969', '1972', '1975'], 1],
-      ['¿Qué comida elegimos para la próxima junta?', ['Completos', 'Pizza', 'Sushi', 'Asado'], null],
-    ];
-    let pos = 1;
-    for (const [text, options, correct] of samples) {
-      await sql`INSERT INTO questions (text, options, correct, position)
-        VALUES (${text}, ${JSON.stringify(options)}::jsonb, ${correct}, ${pos++})`;
+    for (const [name, platform, year] of SAMPLE) {
+      await sql`INSERT INTO series (name, platform, year) VALUES (${name}, ${platform}, ${year})`;
     }
   }
 }
@@ -77,3 +98,10 @@ export function body(req) {
 
 export const validPlayer = id => typeof id === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(id);
 export const cleanText = (s, max) => String(s ?? '').trim().slice(0, max);
+export const intArray = a => '{' + a.map(n => Number(n) | 0).join(',') + '}';
+
+export async function getMeta() {
+  const s = await sql`SELECT key, value FROM settings WHERE key IN ('title', 'subtitle')`;
+  const m = Object.fromEntries(s.map(r => [r.key, r.value]));
+  return { title: m.title || '', subtitle: m.subtitle || '' };
+}

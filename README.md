@@ -1,79 +1,72 @@
-# Trivia entre amigos
+# Duelo de series
 
-Juego web de trivia y votación. Tus amigos entran al enlace, eligen una alternativa en cada pregunta y ven los resultados en vivo. Todas las respuestas quedan guardadas en una base de datos Postgres (Neon) conectada a Vercel.
+Juego web para elegir **la mejor serie hasta el momento** (HBO, Netflix, Paramount, Prime Video, Disney+, Apple TV+…).
+
+Aparecen dos tarjetas. El jugador toca la serie que prefiere; la otra se descarta y entra la siguiente a competir contra la ganadora. La que queda al final es su serie número 1. Al terminar, ve los resultados de todo el grupo. Cada partida y cada duelo quedan guardados en una base de datos Postgres (Neon) conectada a Vercel.
 
 ## Qué hay en la carpeta
 
 ```
-index.html          La página del juego (Jugar, Resultados y Panel del anfitrión)
-api/_db.js          Conexión a la base de datos; crea las tablas solas la primera vez
-api/questions.js    GET  /api/questions  → preguntas del juego
-api/vote.js         POST /api/vote       → guarda el nombre y los votos
-api/results.js      GET  /api/results    → conteos, ranking y tus votos
-api/admin.js        POST /api/admin      → crear/editar/borrar preguntas, exportar CSV, borrar votos
-package.json        Dependencia: @neondatabase/serverless
+index.html        La página: Jugar, Resultados y Panel del anfitrión
+api/_db.js        Conexión a la base de datos; crea las tablas y carga 16 series de ejemplo la primera vez
+api/series.js     GET  /api/series   → series en competencia
+api/game.js       POST /api/game     → guarda el nombre y la partida terminada (todos sus duelos)
+api/results.js    GET  /api/results  → resultados del grupo (solo para quien ya terminó su partida)
+api/admin.js      POST /api/admin    → agregar/editar/ocultar/borrar series, exportar CSV, borrar partidas
+package.json      Dependencia: @neondatabase/serverless
 ```
 
 No hay paso de compilación: Vercel publica `index.html` tal cual y convierte cada archivo de `api/` en una función.
 
-## Publicar en Vercel (unos 10 minutos)
+## Publicar en Vercel
 
-### 1. Sube el código a GitHub
-1. Crea una cuenta en https://github.com si no tienes.
-2. Crea un repositorio nuevo, por ejemplo `trivia-amigos`.
-3. En el repositorio, usa **Add file → Upload files** y arrastra el contenido de esta carpeta (el `index.html`, la carpeta `api` y el `package.json`). Confirma con **Commit changes**.
+1. Entra a https://vercel.com con tu cuenta de GitHub.
+2. **Add New → Project**, elige este repositorio y pulsa **Import**. En *Framework Preset* deja **Other**.
+3. En **Environment Variables** agrega `ADMIN_PASSWORD` con una contraseña que solo tú sepas.
+4. Pulsa **Deploy**.
+5. En el proyecto, pestaña **Storage** → crea una base **Neon (Postgres)** y conéctala al proyecto. Vercel agrega sola la variable `DATABASE_URL`.
+6. **Deployments** → menú (⋯) del último despliegue → **Redeploy**.
 
-### 2. Crea el proyecto en Vercel
-1. Entra a https://vercel.com e inicia sesión con tu cuenta de GitHub.
-2. **Add New → Project**, elige el repositorio `trivia-amigos` y pulsa **Import**.
-3. En *Framework Preset* deja **Other**. No cambies nada más.
-4. Abre **Environment Variables** y agrega:
-   - Nombre: `ADMIN_PASSWORD`
-   - Valor: una contraseña que solo tú sepas (la usarás para editar las preguntas).
-5. Pulsa **Deploy**. La página va a abrir, pero dirá que falta la base de datos: es normal.
+Desde ahí, cada vez que se sube una versión nueva a GitHub, Vercel actualiza la web sola.
 
-### 3. Conecta la base de datos
-1. En tu proyecto de Vercel, ve a la pestaña **Storage**.
-2. Elige **Create Database → Neon (Postgres)** y sigue los pasos (el plan gratuito sirve).
-3. Conéctala al proyecto con todos los entornos marcados. Vercel agrega sola la variable `DATABASE_URL`.
-4. Ve a **Deployments**, abre el menú (⋯) del último despliegue y elige **Redeploy**, para que tome la nueva variable.
+## Cómo se juega
 
-### 4. Prueba
-- Abre tu enlace (algo como `https://trivia-amigos.vercel.app`). La primera visita crea las tablas y carga 4 preguntas de ejemplo.
-- Baja hasta **Panel del anfitrión**, entra con tu `ADMIN_PASSWORD` y reemplaza las preguntas por las tuyas.
-- Comparte el enlace con tus amigos. Listo.
+- El jugador escribe su nombre y pulsa **Comenzar**. Las series aparecen en orden aleatorio.
+- Con N series hay N−1 duelos (16 series = 15 duelos). En el computador también se puede elegir con las flechas ← →.
+- Si cierra la página a mitad de partida, al volver sigue donde quedó.
+- Los **resultados** se desbloquean al terminar: la favorita del grupo, cuántas personas eligió cada serie, ranking por plataforma, duelos ganados y perdidos por serie, qué eligió cada persona y el camino propio duelo a duelo.
+- Si alguien juega de nuevo, su partida anterior se reemplaza (cuenta una vez por persona).
 
-## Cómo se usa
+## Panel del anfitrión (`/#admin`)
 
-- **Jugadores:** escriben su nombre, tocan una alternativa y ven los porcentajes. Pueden cambiar su voto. Cada navegador cuenta como un jugador (se identifica con un código anónimo guardado en el navegador).
-- **Respuesta correcta:** si marcas una alternativa como correcta, la pregunta suma puntos al ranking. Si no marcas ninguna, es solo una votación. La respuesta correcta no viaja al navegador hasta que la persona vota.
-- **Panel del anfitrión** (`/#admin`): editar el título, agregar/editar/reordenar/borrar preguntas, descargar todos los votos en CSV (se abre en Excel o Google Sheets) y borrar los votos para jugar de nuevo.
+- Cambiar el título y subtítulo.
+- Agregar series con su plataforma y año, editarlas, **ocultarlas** (salen de las próximas partidas pero conservan sus votos) o **borrarlas** (también borra las partidas donde aparecían).
+- Descargar todos los duelos en CSV para Excel o Google Sheets.
+- Borrar todas las partidas para empezar de nuevo.
 
-## Ver los datos directamente
+Las 16 series iniciales son solo un punto de partida: cámbialas a gusto.
 
-En Vercel → **Storage** → tu base Neon → **Open in Neon**, puedes ver las tablas en el editor SQL:
+## Base de datos
+
+Tablas: `series`, `players` (nombres), `games` (la serie final de cada jugador), `duels` (cada elección: ganadora y descartada), `settings` (título). Para verlas: Vercel → **Storage** → tu base Neon → **Open in Neon** → editor SQL.
 
 ```sql
-SELECT p.alias, q.text, v.option, v.updated_at
-FROM votes v
-JOIN players p ON p.id = v.player_id
-JOIN questions q ON q.id = v.question_id
-ORDER BY v.updated_at DESC;
+-- Favorita de cada jugador
+SELECT p.alias, s.name, s.platform
+FROM games g JOIN players p ON p.id = g.player_id JOIN series s ON s.id = g.winner_id;
 ```
 
-Tablas: `questions` (preguntas), `players` (nombres), `votes` (un voto por jugador y pregunta), `settings` (título y subtítulo).
+## Limitaciones
 
-## Limitaciones a tener en cuenta
-
-- Alguien podría votar dos veces abriendo el enlace en otro navegador o en modo incógnito. Para un juego entre amigos suele bastar; si necesitas impedirlo de verdad, hay que agregar inicio de sesión.
-- Los resultados se actualizan cada 5 segundos (no es instantáneo).
+- Cada navegador cuenta como un jugador; desde modo incógnito alguien podría jugar dos veces.
+- Los resultados se actualizan cada 10 segundos mientras están abiertos.
 
 ## Probar en tu computador (opcional)
 
 ```bash
 npm install -g vercel
 npm install
-vercel link        # conecta la carpeta con tu proyecto
-vercel env pull    # baja DATABASE_URL y ADMIN_PASSWORD a .env.local
-vercel dev         # abre http://localhost:3000
+vercel link
+vercel env pull
+vercel dev        # http://localhost:3000
 ```

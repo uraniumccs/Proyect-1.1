@@ -3,92 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trivia entre amigos</title>
-<meta name="description" content="Vota, adivina y compara tus respuestas con tus amigos.">
+<title>Duelo de series</title>
+<meta name="description" content="Elige entre dos series hasta que quede tu favorita de todas. Después mira qué eligió el grupo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#2236d6,#101a6e);--card:light-dark(#ffffff,#1a2155);--ink:light-dark(#141a3a,#eef0ff);--soft:light-dark(#5a6189,#a9b0e0);--line:light-dark(#e3e6f5,#2c3576);--on:#ffffff;--y:#ffcf3f;--c:#ff6a5c;--m:#35d0a0;--s:#4cb8ff;--ok:#1fa971}
+/* Noche de cine: fondo oscuro, tarjetas del color de cada plataforma, amarillo palomita como acento. */
+:root{color-scheme:dark;--bg:#0d0e12;--panel:#17181f;--panel2:#20222b;--ink:#f4f4f6;--soft:#a3a6b4;--line:#2c2e39;--y:#ffcf3f;--ok:#3ddc97;--bad:#ff5a5f}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
-h1,h2,h3{font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
-button,input,textarea,select{font:inherit;font-size:16px}
-button{cursor:pointer;min-height:44px;border-radius:12px;border:0;padding:0 18px;font-weight:700}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#262a3d 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-weight:900;line-height:1.05;text-wrap:balance;margin:0}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:0;padding:0 18px;font-weight:800}
 button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:3px solid var(--y);outline-offset:2px}
-.wrap{max-width:900px;margin:0 auto;padding:0 max(4vw,14px)}
+:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(4vw,14px)}
 .hide{display:none!important}
+.pri{background:var(--y);color:#17130a}
+.sec{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.danger{background:var(--bad);color:#fff}
+.note{color:var(--soft);font-size:14px;margin:0}
+input,select{width:100%;margin-top:6px;padding:11px 13px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3.5vw,32px);margin:12px 0 28px}
+.status{min-height:22px;margin:12px 0 0;font-weight:500;color:var(--soft)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-.top{padding:22px 0 10px;color:var(--on)}
+.top{padding:20px 0 6px}
 .top .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
-.brand h1{font-size:clamp(30px,5vw,46px);color:var(--on)}
-.brand p{margin:4px 0 0;color:#dfe4ff}
-.tabs{display:flex;gap:6px;background:rgba(0,0,0,.22);padding:5px;border-radius:16px;flex-wrap:wrap}
-.tabs a{color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:12px;min-height:44px;display:flex;align-items:center}
-.tabs a[aria-current=page]{background:var(--y);color:#1b1f3d}
-
-.card{background:var(--card);border-radius:24px;padding:clamp(20px,4vw,36px);box-shadow:0 18px 0 rgba(0,0,0,.18),0 30px 60px rgba(0,0,0,.25);margin:14px 0 28px}
-.note{color:var(--soft);font-size:14px;margin:0}
-.who{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:22px;padding-bottom:20px;border-bottom:2px dashed var(--line)}
-.who label{flex:1 1 220px;font-weight:700;font-size:14px}
-input,textarea,select{width:100%;margin-top:6px;padding:11px 13px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink)}
-.pri{background:var(--bg);color:#fff}
-.sec{background:transparent;color:var(--ink);border:2px solid var(--line)}
-.danger{background:var(--c);color:#fff}
-.prog{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;color:var(--soft);font-size:14px}
-.dots{display:flex;gap:6px;flex-wrap:wrap}
-.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
-.dots i.done{background:var(--m)}.dots i.cur{background:var(--bg);outline:2px solid var(--y)}
-.q{font-size:clamp(26px,4.4vw,40px);margin:16px 0 22px}
-.opts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
-.opt{position:relative;overflow:hidden;text-align:left;display:flex;gap:14px;align-items:center;padding:14px 16px;min-height:72px;border-radius:16px;background:var(--line);font-size:18px;transition:transform .15s}
-.opt:hover{transform:translateY(-2px)}
-.opt .bar{position:absolute;inset:0 auto 0 0;width:0;background:currentColor;opacity:.16;transition:width .5s}
-.opt b{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#1b1f3d;font-size:20px;position:relative}
-.opt span,.opt em{position:relative;color:var(--ink)}
-.opt span{flex:1}
-.opt em{font-style:normal;font-weight:800;white-space:nowrap}
-.opt.sel{box-shadow:inset 0 0 0 3px var(--bg)}
-.opt.right{box-shadow:inset 0 0 0 3px var(--ok)}
-.opt.right em::after{content:" ✓";color:var(--ok)}
-.nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}
-.status{min-height:24px;margin:14px 0 0;font-weight:500}
-.empty{text-align:center;padding:30px 10px}
-.empty h2{font-size:28px;margin-bottom:8px}
-
-.sect h2{font-size:32px;margin-bottom:6px}
-.board{list-style:none;padding:0;margin:16px 0 30px;display:grid;gap:8px}
-.board li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--line)}
-.board .pos{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--y);color:#1b1f3d;flex:none}
-.board .nm{flex:1;font-weight:700}
-.board .pt{font-weight:800;white-space:nowrap}
-.rq{padding:18px 0;border-top:2px solid var(--line)}
-.rq h3{font-size:20px;margin-bottom:10px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) 3.5em;gap:10px;align-items:center;margin:6px 0}
-.row .t{font-size:15px}
-.row .m{height:12px;border-radius:6px;background:var(--line);margin-top:4px;overflow:hidden}
-.row .m i{display:block;height:100%;border-radius:6px;transition:width .5s}
-.row .n{text-align:right;font-weight:800}
-
-.form{display:grid;gap:14px;margin:18px 0;padding:18px;border-radius:18px;background:var(--line)}
-.form label{font-weight:700;font-size:14px}
-.form input,.form textarea,.form select{background:var(--card)}
-.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.qlist{list-style:none;padding:0;margin:0;display:grid;gap:8px}
-.qlist li{display:flex;gap:10px;align-items:center;padding:10px 12px;border:2px solid var(--line);border-radius:14px;flex-wrap:wrap}
-.qlist .tx{flex:1 1 220px;font-weight:500}
-.qlist button{min-height:40px;padding:0 12px}
-textarea.csv{font:13px/1.4 ui-monospace,monospace;min-height:120px}
-footer{text-align:center;padding:0 0 30px}
-footer a{color:#dfe4ff;font-size:14px}
+.brand h1{font-size:clamp(28px,4.6vw,42px)}
+.brand h1 span{color:var(--y)}
+.brand p{margin:4px 0 0;color:var(--soft)}
+.tabs{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);padding:5px;border-radius:16px}
+.tabs a{color:var(--ink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px;min-height:44px;display:flex;align-items:center}
+.tabs a[aria-current=page]{background:var(--y);color:#17130a}
 </style>
 </head>
 <body>
-
 <header class="top">
   <div class="wrap">
-    <div class="brand"><h1 id="gTitle">Trivia entre amigos</h1><p id="gSub">Elige tu alternativa y mira cómo vota el resto.</p></div>
+    <div class="brand"><h1 id="gTitle">Duelo de <span>series</span></h1><p id="gSub">¿Cuál es la mejor serie hasta el momento?</p></div>
     <nav class="tabs" aria-label="Secciones">
       <a href="#jugar" data-v="jugar">Jugar</a>
       <a href="#resultados" data-v="resultados">Resultados</a>
@@ -96,68 +49,198 @@ footer a{color:#dfe4ff;font-size:14px}
   </div>
 </header>
 
+<style>
+.intro{display:grid;gap:22px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center}
+.intro h2{font-size:clamp(30px,5vw,48px);margin-bottom:12px}
+.steps{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:10px}
+.steps li{display:flex;gap:12px;align-items:flex-start}
+.steps b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);color:var(--y)}
+.namebox{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.namebox label{flex:1 1 200px;font-weight:700;font-size:14px}
+.fan{position:relative;height:300px}
+.fan .card{position:absolute;width:58%;height:260px;top:20px;cursor:default}
+.fan .card:nth-child(1){left:2%;transform:rotate(-8deg)}
+.fan .card:nth-child(2){left:22%;transform:rotate(1deg);top:8px}
+.fan .card:nth-child(3){left:40%;transform:rotate(9deg)}
+.played{margin-top:18px;padding:14px 16px;border-radius:14px;background:var(--panel2);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.played span{flex:1 1 220px}
+@media(max-width:700px){.intro{grid-template-columns:1fr}.fan{height:230px;order:-1}.fan .card{height:200px}}
+
+.duel-head{display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:700;color:var(--soft);flex-wrap:wrap}
+.meter{height:8px;border-radius:4px;background:var(--panel2);overflow:hidden;margin:10px 0 20px}
+.meter i{display:block;height:100%;background:var(--y);transition:width .4s}
+.arena{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);gap:10px;align-items:center}
+.vs{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--y);color:#17130a;font-weight:900;font-size:22px;box-shadow:0 0 0 6px rgba(255,207,63,.15)}
+.card{--c:#555;position:relative;overflow:hidden;width:100%;height:clamp(300px,52vh,440px);border-radius:22px;text-align:left;padding:20px;color:#fff;
+  background:linear-gradient(180deg,rgba(255,255,255,.12),transparent 40%),linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 35%,#000));
+  box-shadow:0 20px 40px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.12);display:flex;flex-direction:column;justify-content:flex-end;gap:8px;
+  transition:transform .25s,box-shadow .25s,opacity .35s}
+button.card:hover{transform:translateY(-6px) rotate(-.5deg);box-shadow:0 28px 50px rgba(0,0,0,.55),inset 0 0 0 2px var(--y)}
+.card .big{position:absolute;right:-6%;top:-10%;font-size:clamp(180px,26vw,280px);font-weight:900;line-height:1;opacity:.13;pointer-events:none}
+.card .plat{position:absolute;top:16px;left:16px;padding:5px 11px;border-radius:999px;background:rgba(0,0,0,.35);font-weight:800;font-size:14px}
+.card .crown{position:absolute;top:16px;right:16px;padding:5px 11px;border-radius:999px;background:var(--y);color:#17130a;font-weight:800;font-size:13px}
+.card .nm{font-size:clamp(26px,3.6vw,40px);font-weight:900;line-height:1.02;text-wrap:balance;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.card .yr{font-weight:600;opacity:.85}
+.card.out{opacity:0;transform:translateY(40px) rotate(-6deg) scale(.92)}
+.card.win{box-shadow:0 0 0 4px var(--y),0 20px 40px rgba(0,0,0,.45)}
+.card.in{animation:in .4s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(-30px) scale(.95)}}
+.hint{text-align:center;margin-top:16px}
+@media(hover:none){.hint{display:none}}
+@media(max-width:640px){.arena{grid-template-columns:1fr;gap:0}.vs{margin:-14px auto;position:relative;z-index:2;width:52px;height:52px;font-size:18px}.card{height:clamp(190px,30vh,260px)}}
+
+.final{text-align:center}
+.final h2{font-size:clamp(28px,4.6vw,44px);margin:6px 0 18px}
+.final .card{max-width:380px;margin:0 auto 20px;height:420px}
+.final .acts{justify-content:center}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+@media(max-width:640px){.final .card{height:320px}}
+</style>
 <main class="wrap">
-<section id="v-jugar" class="card" aria-live="polite">
-  <div class="who">
-    <label>Tu nombre en el juego<input id="alias" maxlength="30" placeholder="Ej: Cami" autocomplete="nickname"></label>
-    <button class="pri" id="saveAlias">Guardar nombre</button>
+<section id="v-jugar">
+  <div class="panel" id="sStart">
+    <div class="intro">
+      <div>
+        <h2>Solo puede quedar una</h2>
+        <ol class="steps">
+          <li><b>1</b><span>Aparecen dos series. Toca la que te parezca mejor.</span></li>
+          <li><b>2</b><span>La que no elegiste se descarta y entra la siguiente a competir.</span></li>
+          <li><b>3</b><span>La última que queda en pie es tu mejor serie. Después ves qué eligió el grupo.</span></li>
+        </ol>
+        <div class="namebox">
+          <label>Tu nombre<input id="alias" maxlength="30" placeholder="Ej: Cami" autocomplete="nickname"></label>
+          <button class="pri" id="startBtn" disabled>Cargando…</button>
+        </div>
+        <div class="played hide" id="playedBox"><span id="playedTxt"></span><a class="sec" href="#resultados" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:800">Ver resultados</a></div>
+      </div>
+      <div class="fan" id="fan" aria-hidden="true"></div>
+    </div>
+    <p class="status" id="status" role="status"></p>
   </div>
-  <div id="play"><div class="empty"><h2>Cargando el juego…</h2><p class="note">Conectando con la base de datos.</p></div></div>
-  <p class="status" id="status" role="status"></p>
+
+  <div class="hide" id="sDuel">
+    <div class="duel-head"><span id="duelNum">Duelo 1</span><span id="left">Quedan 15</span></div>
+    <div class="meter"><i id="meter" style="width:0"></i></div>
+    <div class="arena" id="arena"></div>
+    <p class="note hint">También puedes usar las flechas ← → del teclado.</p>
+  </div>
+
+  <div class="panel final hide" id="sFinal" aria-live="polite">
+    <p class="note">Después de <span id="fRounds">15</span> duelos…</p>
+    <h2>Tu mejor serie de todas</h2>
+    <div id="fCard"></div>
+    <p class="status" id="fStatus" role="status">Guardando tu partida…</p>
+    <div class="acts"><a href="#resultados" class="pri" id="toRes" style="display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;text-decoration:none;font-weight:800">Ver resultados del grupo</a><button class="sec" id="again">Jugar de nuevo</button></div>
+  </div>
 </section>
 
-<section id="v-resultados" class="card sect hide">
-  <h2>Resultados en vivo</h2>
-  <p class="note" id="resNote">Se actualiza solo cada pocos segundos.</p>
-  <div id="boardWrap"></div>
-  <div id="resList"></div>
+<style>
+.res h2{font-size:clamp(26px,4vw,36px)}
+.hero{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:24px;align-items:center;margin-bottom:8px}
+.hero .card{height:300px;cursor:default}
+.hero .k{font-size:clamp(40px,7vw,64px);font-weight:900;color:var(--y);line-height:1}
+.hero h2{margin:8px 0}
+@media(max-width:640px){.hero{grid-template-columns:1fr}.hero .card{height:220px}}
+.block{padding:22px 0;border-top:1px solid var(--line)}
+.block h3{font-size:20px;margin-bottom:12px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 3em;gap:12px;align-items:center}
+.bar .t{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.bar .t small{color:var(--soft)}
+.bar .m{height:12px;border-radius:6px;background:var(--panel2);margin-top:5px;overflow:hidden}
+.bar .m i{display:block;height:100%;border-radius:6px;transition:width .6s}
+.bar .n{text-align:right;font-weight:900;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--soft);font-weight:700;font-size:14px}
+td.r,th.r{text-align:right;white-space:nowrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.picks{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));list-style:none;padding:0;margin:0}
+.picks li{padding:10px 12px;border-radius:12px;background:var(--panel2)}
+.picks b{display:block}
+.path{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.path li{display:grid;grid-template-columns:4.8em minmax(0,1fr);gap:10px;align-items:baseline}
+.path .r{color:var(--soft);font-size:14px;white-space:nowrap}
+td.nm{display:flex;align-items:center;gap:8px}td.nm .dot{flex:none;margin:0}
+.path s{color:var(--soft)}
+.lock{text-align:center;padding:40px 10px}
+.lock h2{margin-bottom:10px}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 5px}}
+</style>
+<section id="v-resultados" class="panel res hide">
+  <div id="resBody"><p class="note">Cargando resultados…</p></div>
 </section>
 
-<section id="v-admin" class="card sect hide">
+<style>
+.adm h2{font-size:30px;margin-bottom:6px}
+.form{display:grid;gap:12px;margin:16px 0;padding:18px;border-radius:16px;background:var(--panel2)}
+.form label{font-weight:700;font-size:14px}
+.grid3{display:grid;gap:12px;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) minmax(0,.8fr)}
+@media(max-width:600px){.grid3{grid-template-columns:1fr}}
+.slist{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.slist li{display:flex;gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;flex-wrap:wrap}
+.slist li.off{opacity:.5}
+.slist .tx{flex:1 1 220px}
+.slist button{min-height:40px;padding:0 12px}
+</style>
+<section id="v-admin" class="panel adm hide">
   <h2>Panel del anfitrión</h2>
   <form id="login" class="form">
     <label>Contraseña de administrador<input id="pw" type="password" autocomplete="current-password" required></label>
     <div class="acts"><button class="pri" type="submit">Entrar</button><span class="note" id="loginMsg"></span></div>
   </form>
   <div id="adminBody" class="hide">
+    <p class="note" id="aInfo"></p>
     <div class="form">
-      <label>Título del juego<input id="fTitle" maxlength="60"></label>
-      <label>Subtítulo<input id="fSub" maxlength="120"></label>
+      <label>Título del juego<input id="fTitle" maxlength="60" placeholder="Duelo de series"></label>
+      <label>Subtítulo<input id="fSub" maxlength="120" placeholder="¿Cuál es la mejor serie hasta el momento?"></label>
       <div class="acts"><button class="pri" id="saveMeta">Guardar título</button></div>
     </div>
-    <form class="form" id="qForm">
-      <h3 id="formH">Nueva pregunta</h3>
-      <label>Pregunta<input id="fQ" maxlength="200" required></label>
-      <label>Alternativas (una por línea, de 2 a 6)<textarea id="fOpts" rows="5" required></textarea></label>
-      <label>Respuesta correcta<select id="fOk"><option value="">Ninguna: es solo una votación</option></select></label>
-      <div class="acts"><button class="pri" type="submit" id="fSave">Agregar pregunta</button><button class="sec hide" type="button" id="fCancel">Cancelar edición</button></div>
+    <form class="form" id="sForm">
+      <h3 id="formH">Agregar serie</h3>
+      <div class="grid3">
+        <label>Nombre<input id="fName" maxlength="80" required></label>
+        <label>Plataforma<input id="fPlat" maxlength="40" list="platList" placeholder="HBO, Netflix…"></label>
+        <label>Año<input id="fYear" type="number" min="1940" max="2100" inputmode="numeric"></label>
+      </div>
+      <datalist id="platList"><option>HBO</option><option>Netflix</option><option>Paramount</option><option>Prime Video</option><option>Disney+</option><option>Apple TV+</option><option>AMC</option><option>Star+</option></datalist>
+      <div class="acts"><button class="pri" type="submit" id="fSave">Agregar serie</button><button class="sec hide" type="button" id="fCancel">Cancelar edición</button></div>
     </form>
-    <ul class="qlist" id="qList"></ul>
+    <p class="note" style="margin-bottom:10px">“Ocultar” saca una serie de las próximas partidas sin borrar los votos que ya tiene. “Borrar” elimina también las partidas donde aparecía.</p>
+    <ul class="slist" id="sList"></ul>
     <div class="form" style="margin-top:22px">
-      <h3>Votos guardados</h3>
-      <p class="note">Descarga todos los votos en CSV para abrirlos en Excel o Google Sheets.</p>
-      <div class="acts"><button class="sec" id="dlCsv">Descargar CSV</button><button class="danger" id="resetVotes">Borrar todos los votos</button></div>
+      <h3>Partidas guardadas</h3>
+      <p class="note">Descarga todos los duelos en CSV para abrirlos en Excel o Google Sheets.</p>
+      <div class="acts"><button class="sec" id="dlCsv">Descargar CSV</button><button class="danger" id="resetBtn">Borrar todas las partidas</button></div>
       <div id="confirmBox" class="hide acts"><span>¿Seguro? No se puede deshacer.</span><button class="danger" id="yesReset">Sí, borrar</button><button class="sec" id="noReset">No</button></div>
     </div>
     <p class="status" id="aStatus" role="status"></p>
   </div>
 </section>
 </main>
+
+<style>
+footer{text-align:center;padding:0 0 30px}
+footer a{color:var(--soft);font-size:14px}
+</style>
 <footer><a href="#admin">Panel del anfitrión</a></footer>
 
 <script>
 {
-const COLORS=['var(--y)','var(--c)','var(--m)','var(--s)','#c79bff','#ff9fd0'];
-const L='ABCDEF';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 
-// Identificador anónimo del jugador, guardado en este navegador.
-let pid='';
-try{pid=localStorage.getItem('trivia-player')||'';if(!pid){pid=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));localStorage.setItem('trivia-player',pid)}}catch(e){pid=Date.now().toString(36)+Math.random().toString(36).slice(2,12)}
-let pw='';try{pw=sessionStorage.getItem('trivia-admin')||''}catch(e){}
+// Colores por plataforma; las demás reciben uno fijo según su nombre.
+const PLAT={'hbo':'#6d3fe0','hbo max':'#6d3fe0','max':'#2f4bff','netflix':'#d40812','paramount':'#1a6dff','paramount+':'#1a6dff','prime video':'#00a3d9','amazon':'#00a3d9','disney+':'#0d2fa3','apple tv+':'#5f616d','apple tv':'#5f616d','amc':'#c48a0e','star+':'#c2185b','fx':'#2e7d5b'};
+const EXTRA=['#c2185b','#2e7d5b','#b45309','#0f766e','#7c2d12','#4338ca'];
+const color=p=>{const k=String(p||'').toLowerCase().trim();if(PLAT[k])return PLAT[k];let h=0;for(const ch of k)h=(h*31+ch.charCodeAt(0))>>>0;return EXTRA[h%EXTRA.length]};
 
-let questions=[],meta={},res={counts:{},board:[],mine:{alias:'',answers:{}},correct:{},players:0,graded:0},idx=0,adminQs=[],editId=null,loaded=false;
+let pid=store.get('duelo-player');
+if(!pid){pid=crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12);store.set('duelo-player',pid)}
+let pw='';try{pw=sessionStorage.getItem('duelo-admin')||''}catch(e){}
+
+let series=[],byId={},meta={},game=null,res=null,busy=false;
 
 async function api(path,opts={}){
   const r=await fetch(path,{...opts,headers:{'Content-Type':'application/json',...(opts.headers||{})}});
@@ -166,153 +249,199 @@ async function api(path,opts={}){
   return d;
 }
 const adm=(action,data={})=>api('/api/admin',{method:'POST',headers:{'x-admin-password':pw},body:JSON.stringify({action,...data})});
-const st=t=>{$('#status').textContent=t||''};
-const ast=t=>{$('#aStatus').textContent=t||''};
 
-async function loadQuestions(){
-  const d=await api('/api/questions');
-  meta={title:d.title,subtitle:d.subtitle};
-  questions=d.questions.filter(q=>Array.isArray(q.options)&&q.options.length>=2);
-  loaded=true;
-}
-async function loadResults(){res=await api('/api/results?playerId='+encodeURIComponent(pid))}
-async function refresh(){
-  try{await Promise.all([loadQuestions(),loadResults()]);render()}
-  catch(e){if(!loaded)$('#play').innerHTML='<div class="empty"><h2>No se pudo cargar el juego</h2><p class="note">'+esc(e.message)+'</p></div>'}
+function cardHTML(s,{tag='button',cls='',crown=''}={}){
+  const c=color(s.platform),first=(s.name||'?').trim().charAt(0).toUpperCase();
+  return '<'+tag+' class="card '+cls+'" data-id="'+s.id+'" style="--c:'+c+'"'+(tag==='button'?' aria-label="Elegir '+esc(s.name)+'"':'')+'>'+
+    '<span class="big" aria-hidden="true">'+esc(first)+'</span>'+
+    (s.platform?'<span class="plat">'+esc(s.platform)+'</span>':'')+
+    (crown?'<span class="crown">'+esc(crown)+'</span>':'')+
+    '<span class="nm">'+esc(s.name)+'</span>'+(s.year?'<span class="yr">'+esc(s.year)+'</span>':'')+'</'+tag+'>';
 }
 
-function counts(q){const c=q.options.map((_,i)=>res.counts[q.id]?.[i]||0);return{c,t:c.reduce((a,b)=>a+b,0)}}
+/* ---------- Inicio ---------- */
+async function loadSeries(){
+  const d=await api('/api/series');
+  meta={title:d.title,subtitle:d.subtitle};series=d.series;byId=Object.fromEntries(series.map(s=>[s.id,s]));
+  if(meta.title)$('#gTitle').textContent=meta.title;
+  if(meta.subtitle)$('#gSub').textContent=meta.subtitle;
+  document.title=meta.title||'Duelo de series';
+}
+function renderStart(){
+  const n=series.length,b=$('#startBtn');
+  b.disabled=n<2;b.textContent=n<2?'Faltan series':'Comenzar ('+n+' series)';
+  const pick=[...series].sort(()=>Math.random()-.5).slice(0,3);
+  $('#fan').innerHTML=pick.map(s=>cardHTML(s,{tag:'div'})).join('');
+  if(res?.played){const w=series.find(s=>s.id===res.mine.winner)||res.champions?.find(s=>s.id===res.mine.winner);
+    $('#playedTxt').textContent='Ya jugaste: tu favorita fue '+(w?.name||'una serie')+'. Si juegas de nuevo, se reemplaza tu partida.';
+    $('#playedBox').classList.remove('hide');b.textContent='Jugar de nuevo'}
+  else $('#playedBox').classList.add('hide');
+  if(res?.alias&&!$('#alias').value)$('#alias').value=res.alias;
+}
+function show(id){for(const s of ['sStart','sDuel','sFinal'])$('#'+s).classList.toggle('hide',s!==id)}
 
-function renderPlay(){
-  const el=$('#play');
-  if(!questions.length){el.innerHTML='<div class="empty"><h2>Aún no hay preguntas</h2><p class="note">Vuelve en un rato: el anfitrión está preparando el juego.</p></div>';return}
-  idx=Math.max(0,Math.min(idx,questions.length-1));
-  const q=questions[idx],ans=res.mine.answers,mine=ans[q.id],voted=Number.isInteger(mine),ok=res.correct[q.id];
-  const {c,t}=counts(q);
-  const dots=questions.map((x,i)=>'<i class="'+(i===idx?'cur ':'')+(Number.isInteger(ans[x.id])?'done':'')+'"></i>').join('');
-  el.innerHTML='<div class="prog"><span>Pregunta '+(idx+1)+' de '+questions.length+'</span><span class="dots">'+dots+'</span></div>'+
-   '<h2 class="q">'+esc(q.text)+'</h2><div class="opts">'+q.options.map((o,i)=>{
-     const pct=t?Math.round(c[i]*100/t):0;
-     const cls=(mine===i?' sel':'')+(voted&&ok===i?' right':'');
-     return '<button class="opt'+cls+'" data-i="'+i+'" style="color:'+COLORS[i]+'"><span class="bar" style="width:'+(voted?pct:0)+'%"></span><b style="background:'+COLORS[i]+'">'+L[i]+'</b><span>'+esc(o)+'</span>'+(voted?'<em>'+pct+'%</em>':'')+'</button>'}).join('')+'</div>'+
-   '<p class="note" style="margin-top:12px">'+(voted?(t+(t===1?' voto':' votos')+' en total. Puedes cambiar tu voto tocando otra alternativa.'+(Number.isInteger(ok)?(mine===ok?' ¡Acertaste!':' La correcta está marcada con ✓.'):'')):'Toca una alternativa para votar. Verás los resultados después.')+'</p>'+
-   '<div class="nav"><button class="sec" id="prev" '+(idx===0?'disabled':'')+'>← Anterior</button><button class="pri" id="next">'+(idx===questions.length-1?'Ver resultados':'Siguiente →')+'</button></div>';
+$('#startBtn').onclick=()=>{
+  const alias=$('#alias').value.trim();
+  if(!alias){$('#status').textContent='Escribe tu nombre para que el grupo sepa qué elegiste.';$('#alias').focus();return}
+  store.set('duelo-alias',alias);
+  const order=series.map(s=>s.id).sort(()=>Math.random()-.5);
+  game={order,next:2,left:order[0],right:order[1],duels:[],streak:{}};
+  saveGame();show('sDuel');renderDuel();
+};
+
+/* ---------- Duelo ---------- */
+function saveGame(){game?store.set('duelo-partida',JSON.stringify(game)):store.del('duelo-partida')}
+function renderDuel(enter){
+  const total=game.order.length-1,done=game.duels.length;
+  $('#duelNum').textContent='Duelo '+(done+1)+' de '+total;
+  $('#left').textContent=(total-done===1?'Último duelo':'Quedan '+(total-done)+' duelos');
+  $('#meter').style.width=(done*100/total)+'%';
+  const side=id=>{const s=byId[id],k=game.streak[id]||0;return cardHTML(s,{cls:enter===id?'in':'',crown:k?(k===1?'Ganó 1 duelo':'Ganó '+k+' seguidos'):''})};
+  $('#arena').innerHTML=side(game.left)+'<div class="vs" aria-hidden="true">VS</div>'+side(game.right);
+}
+function choose(id){
+  if(busy||!game)return;
+  const w=+id,l=w===game.left?game.right:game.left;
+  busy=true;
+  $('#arena').querySelector('[data-id="'+w+'"]').classList.add('win');
+  $('#arena').querySelector('[data-id="'+l+'"]').classList.add('out');
+  game.duels.push({w,l});game.streak[w]=(game.streak[w]||0)+1;delete game.streak[l];
+  const finished=game.next>=game.order.length;
+  let incoming=null;
+  if(!finished){incoming=game.order[game.next++];if(game.left===l)game.left=incoming;else game.right=incoming}
+  saveGame();
+  setTimeout(()=>{busy=false;if(finished)finish(w);else renderDuel(incoming)},380);
+}
+$('#arena').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)choose(c.dataset.id)});
+addEventListener('keydown',e=>{if($('#sDuel').classList.contains('hide')||location.hash.slice(1)&&location.hash!=='#jugar')return;if(e.key==='ArrowLeft')choose(game.left);if(e.key==='ArrowRight')choose(game.right)});
+
+async function finish(w){
+  show('sFinal');
+  $('#fRounds').textContent=game.duels.length;
+  $('#fCard').innerHTML=cardHTML(byId[w],{tag:'div',crown:'Tu número 1'});
+  $('#fStatus').textContent='Guardando tu partida…';$('#toRes').classList.add('hide');
+  await submitGame();
+}
+async function submitGame(){
+  try{
+    await api('/api/game',{method:'POST',body:JSON.stringify({playerId:pid,alias:store.get('duelo-alias')||'',duels:game.duels})});
+    $('#fStatus').textContent='Partida guardada ✓';$('#toRes').classList.remove('hide');
+    game=null;saveGame();res=null;loadResults();
+  }catch(e){
+    $('#fStatus').innerHTML='No se pudo guardar: '+esc(e.message)+' <button class="sec" id="retry">Reintentar</button>';
+    $('#retry').onclick=submitGame;
+  }
+}
+$('#again').onclick=()=>{game=null;saveGame();show('sStart');renderStart()};
+
+/* ---------- Resultados ---------- */
+async function loadResults(){
+  try{res=await api('/api/results?playerId='+encodeURIComponent(pid))}catch(e){$('#resBody').innerHTML='<p class="note">No se pudieron cargar los resultados: '+esc(e.message)+'</p>';return}
+  renderResults();if(!$('#sStart').classList.contains('hide'))renderStart();
+}
+function bars(rows,max){return '<div class="bars">'+rows.map(r=>'<div class="bar"><div><div class="t"><b>'+esc(r.name)+'</b><small>'+esc(r.sub||'')+'</small></div><div class="m"><i style="width:'+(max?r.n*100/max:0)+'%;background:'+r.c+'"></i></div></div><div class="n">'+r.n+'</div></div>').join('')+'</div>'}
+function renderResults(){
+  const el=$('#resBody');
+  if(!res)return;
+  if(!res.played){
+    el.innerHTML='<div class="lock"><h2>Los resultados se ven al final</h2><p class="note" style="margin-bottom:18px">Termina tu partida para ver qué eligió el grupo. '+(res.players?('Ya jugaron '+res.players+(res.players===1?' persona.':' personas.')):'Nadie ha jugado todavía: puedes ser la primera persona.')+'</p><a href="#jugar" class="pri" style="display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;text-decoration:none;font-weight:800">Ir a jugar</a></div>';
+    return;
+  }
+  const champs=res.champions.filter(c=>c.votes>0),top=champs[0],tied=champs.filter(c=>c.votes===top.votes);
+  const names=Object.fromEntries(res.champions.map(c=>[c.id,c]));
+  const pct=n=>Math.round(n*100/res.players)+'%';
+  const stats=res.duelStats.map(d=>({...d,s:names[d.id],g:d.wins+d.losses})).filter(d=>d.s&&d.g>0).map(d=>({...d,p:d.wins/d.g})).sort((a,b)=>b.p-a.p||b.wins-a.wins);
+  const mine=names[res.mine.winner];
+  el.innerHTML=
+   '<div class="hero">'+cardHTML(top,{tag:'div',crown:tied.length>1?'Empate':'N.º 1 del grupo'})+
+   '<div><p class="note">'+res.players+(res.players===1?' persona ha jugado':' personas han jugado')+'</p>'+
+   '<h2>'+(tied.length>1?'Empate entre '+tied.map(t=>esc(t.name)).join(' y '):'La favorita del grupo es '+esc(top.name))+'</h2>'+
+   '<p><span class="k">'+pct(top.votes)+'</span><br><span class="note">la eligió como su mejor serie ('+top.votes+' de '+res.players+')</span></p>'+
+   (mine?'<p style="margin-top:12px">Tu elección: <b>'+esc(mine.name)+'</b>'+(mine.id===top.id?' — coincides con el grupo.':'.')+'</p>':'')+'</div></div>'+
+   '<div class="block"><h3>Favoritas de cada persona</h3>'+bars(champs.map(c=>({name:c.name,sub:c.platform,n:c.votes,c:color(c.platform)})),top.votes)+'</div>'+
+   '<div class="block"><h3>Por plataforma</h3>'+bars(res.platforms.map(p=>({name:p.platform||'Sin plataforma',n:p.votes,c:color(p.platform)})),res.platforms[0]?.votes||0)+'</div>'+
+   '<div class="block"><h3>Duelos ganados por serie</h3><p class="note" style="margin-bottom:8px">Suma todas las elecciones de todos los jugadores, no solo la final.</p><div style="overflow-x:auto"><table><thead><tr><th>Serie</th><th class="r">Ganó</th><th class="r">Perdió</th><th class="r">%</th></tr></thead><tbody>'+
+     stats.map(d=>'<tr><td class="nm"><span class="dot" style="background:'+color(d.s.platform)+'"></span><span>'+esc(d.s.name)+'</span></td><td class="r">'+d.wins+'</td><td class="r">'+d.losses+'</td><td class="r">'+Math.round(d.p*100)+'%</td></tr>').join('')+'</tbody></table></div></div>'+
+   '<div class="block"><h3>Qué eligió cada uno</h3><ul class="picks">'+res.picks.map(p=>'<li><b>'+esc(p.alias)+(p.me?' (tú)':'')+'</b>'+esc(p.name)+' <span class="note">· '+esc(p.platform)+'</span></li>').join('')+'</ul></div>'+
+   '<div class="block"><h3>Tu camino</h3><ol class="path">'+res.mine.path.map(d=>'<li><span class="r">Duelo '+d.round+'</span><span><b>'+esc(names[d.winner_id]?.name||'—')+'</b> sobre <s>'+esc(names[d.loser_id]?.name||'—')+'</s></span></li>').join('')+'</ol></div>';
 }
 
-function renderRes(){
-  const bw=$('#boardWrap'),list=$('#resList');
-  $('#resNote').textContent=res.players+(res.players===1?' persona ha votado':' personas han votado')+'. Se actualiza solo cada pocos segundos.';
-  bw.innerHTML=res.graded&&res.board.length?'<h3 style="margin-top:18px">Ranking</h3><ol class="board">'+res.board.map((r,i)=>'<li><span class="pos">'+(i+1)+'</span><span class="nm">'+esc(r.alias)+(r.me?' (tú)':'')+'</span><span class="pt">'+r.points+' / '+res.graded+'</span></li>').join('')+'</ol>':'';
-  if(!questions.length){list.innerHTML='<p class="note">Todavía no hay preguntas.</p>';return}
-  list.innerHTML=questions.map((q,qi)=>{const {c,t}=counts(q),ok=res.correct[q.id];return '<div class="rq"><h3>'+(qi+1)+'. '+esc(q.text)+'</h3>'+q.options.map((o,i)=>{const pct=t?Math.round(c[i]*100/t):0;return '<div class="row"><div><div class="t">'+L[i]+'. '+esc(o)+(ok===i?' ✓':'')+'</div><div class="m"><i style="width:'+pct+'%;background:'+COLORS[i]+'"></i></div></div><div class="n">'+c[i]+'</div></div>'}).join('')+'<p class="note">'+t+(t===1?' voto':' votos')+'</p></div>'}).join('');
-}
-
-function render(){
-  $('#gTitle').textContent=meta.title||'Trivia entre amigos';
-  $('#gSub').textContent=meta.subtitle||'Elige tu alternativa y mira cómo vota el resto.';
-  document.title=meta.title||'Trivia entre amigos';
-  const a=$('#alias');if(document.activeElement!==a&&!a.dataset.dirty)a.value=res.mine.alias||'';
-  renderPlay();renderRes();
-}
-
+/* ---------- Navegación ---------- */
 function route(){
   let v=location.hash.slice(1)||'jugar';
   if(!['jugar','resultados','admin'].includes(v))v='jugar';
   for(const s of ['jugar','resultados','admin'])$('#v-'+s).classList.toggle('hide',s!==v);
   document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(v==='resultados')loadResults();
   if(v==='admin'&&pw)openAdmin();
 }
 addEventListener('hashchange',route);
 
-/* ---- Jugar ---- */
-let voting=false;
-$('#play').addEventListener('click',async e=>{
-  const o=e.target.closest('.opt');
-  if(o&&!voting){
-    const q=questions[idx],opt=+o.dataset.i,prev=res.mine.answers[q.id];
-    if(prev===opt)return;
-    voting=true;
-    res.mine.answers={...res.mine.answers,[q.id]:opt};
-    res.counts[q.id]={...(res.counts[q.id]||{})};
-    if(Number.isInteger(prev))res.counts[q.id][prev]=Math.max(0,(res.counts[q.id][prev]||0)-1);
-    else res.players=res.players||1;
-    res.counts[q.id][opt]=(res.counts[q.id][opt]||0)+1;
-    try{const d=await api('/api/vote',{method:'POST',body:JSON.stringify({playerId:pid,alias:$('#alias').value.trim(),questionId:q.id,option:opt})});
-      if(Number.isInteger(d.correct))res.correct[q.id]=d.correct;
-      st('Voto guardado ✓');}
-    catch(err){if(Number.isInteger(prev))res.mine.answers[q.id]=prev;else delete res.mine.answers[q.id];st('No se pudo guardar tu voto: '+err.message)}
-    voting=false;render();loadResults().then(render).catch(()=>{});
-    return;
-  }
-  if(e.target.id==='prev'){idx--;renderPlay()}
-  if(e.target.id==='next'){if(idx<questions.length-1){idx++;renderPlay()}else location.hash='resultados'}
-});
-$('#alias').addEventListener('input',e=>e.target.dataset.dirty='1');
-$('#saveAlias').onclick=async()=>{
-  const alias=$('#alias').value.trim();
-  if(!alias){st('Escribe tu nombre primero.');return}
-  try{await api('/api/vote',{method:'POST',body:JSON.stringify({playerId:pid,alias})});res.mine.alias=alias;delete $('#alias').dataset.dirty;st('Nombre guardado ✓')}
-  catch(err){st('No se pudo guardar: '+err.message)}
-};
-
-/* ---- Panel del anfitrión ---- */
+/* ---------- Panel del anfitrión ---------- */
+let adminSeries=[],editId=null;
+const ast=t=>$('#aStatus').textContent=t||'';
 async function openAdmin(){
   try{
-    const d=await adm('list');adminQs=d.questions;
+    const d=await adm('list');adminSeries=d.series;
+    $('#aInfo').textContent=d.series.filter(s=>s.active).length+' series en competencia · '+d.players+(d.players===1?' partida guardada':' partidas guardadas');
     $('#login').classList.add('hide');$('#adminBody').classList.remove('hide');
     $('#fTitle').value=meta.title||'';$('#fSub').value=meta.subtitle||'';
     renderAdmin();
   }catch(e){
-    pw='';try{sessionStorage.removeItem('trivia-admin')}catch(_){}
+    pw='';try{sessionStorage.removeItem('duelo-admin')}catch(_){}
     $('#login').classList.remove('hide');$('#adminBody').classList.add('hide');$('#loginMsg').textContent=e.message;
   }
 }
-$('#login').addEventListener('submit',e=>{e.preventDefault();pw=$('#pw').value;try{sessionStorage.setItem('trivia-admin',pw)}catch(_){}$('#loginMsg').textContent='Verificando…';openAdmin()});
-
+$('#login').addEventListener('submit',e=>{e.preventDefault();pw=$('#pw').value;try{sessionStorage.setItem('duelo-admin',pw)}catch(_){}$('#loginMsg').textContent='Verificando…';openAdmin()});
 function renderAdmin(){
-  $('#qList').innerHTML=adminQs.map((q,i)=>'<li><span class="tx">'+(i+1)+'. '+esc(q.text)+' <span class="note">('+q.options.length+' alternativas'+(Number.isInteger(q.correct)?', correcta: '+L[q.correct]:', votación')+')</span></span><button class="sec" data-up="'+q.id+'" '+(i===0?'disabled':'')+' aria-label="Subir">↑</button><button class="sec" data-ed="'+q.id+'">Editar</button><button class="danger" data-del="'+q.id+'">Borrar</button></li>').join('')||'<li class="note">Sin preguntas todavía.</li>';
+  $('#sList').innerHTML=adminSeries.map(s=>'<li class="'+(s.active?'':'off')+'"><span class="dot" style="background:'+color(s.platform)+'"></span><span class="tx"><b>'+esc(s.name)+'</b> <span class="note">'+esc([s.platform,s.year].filter(Boolean).join(' · '))+' · '+s.votes+(s.votes===1?' voto':' votos')+(s.active?'':' · oculta')+'</span></span><button class="sec" data-ed="'+s.id+'">Editar</button><button class="sec" data-tg="'+s.id+'">'+(s.active?'Ocultar':'Mostrar')+'</button><button class="danger" data-del="'+s.id+'">Borrar</button></li>').join('')||'<li class="note">Sin series todavía.</li>';
 }
 async function adminDo(action,data,msg){
   ast('Guardando…');
-  try{await adm(action,data);const d=await adm('list');adminQs=d.questions;renderAdmin();ast(msg||'Listo ✓');refresh()}
+  try{await adm(action,data);await openAdmin();ast(msg||'Listo ✓');await loadSeries();renderStart()}
   catch(e){ast('Error: '+e.message)}
 }
-const optLines=()=>$('#fOpts').value.split('\n').map(s=>s.trim()).filter(Boolean);
-const fillOk=()=>{const opts=optLines().slice(0,6),cur=$('#fOk').value;$('#fOk').innerHTML='<option value="">Ninguna: es solo una votación</option>'+opts.map((o,i)=>'<option value="'+i+'">'+L[i]+'. '+esc(o)+'</option>').join('');if(cur!==''&&+cur<opts.length)$('#fOk').value=cur};
-$('#fOpts').addEventListener('input',fillOk);
-const resetForm=()=>{editId=null;$('#qForm').reset();fillOk();$('#formH').textContent='Nueva pregunta';$('#fSave').textContent='Agregar pregunta';$('#fCancel').classList.add('hide')};
+const resetForm=()=>{editId=null;$('#sForm').reset();$('#formH').textContent='Agregar serie';$('#fSave').textContent='Agregar serie';$('#fCancel').classList.add('hide')};
 $('#fCancel').onclick=resetForm;
-$('#qForm').addEventListener('submit',async e=>{
+$('#sForm').addEventListener('submit',async e=>{
   e.preventDefault();
-  const options=optLines();
-  if(options.length<2||options.length>6){ast('Escribe entre 2 y 6 alternativas.');return}
-  const data={text:$('#fQ').value.trim(),options,correct:$('#fOk').value===''?null:+$('#fOk').value};
+  const data={name:$('#fName').value,platform:$('#fPlat').value,year:$('#fYear').value};
   if(editId)data.id=editId;
-  await adminDo(editId?'update':'create',data,editId?'Pregunta actualizada ✓':'Pregunta agregada ✓');
+  await adminDo(editId?'update':'create',data,editId?'Serie actualizada ✓':'Serie agregada ✓');
   resetForm();
 });
-$('#qList').addEventListener('click',e=>{
+let pendingDel=null;
+$('#sList').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.ed){const q=adminQs.find(x=>x.id===+b.dataset.ed);editId=q.id;$('#fQ').value=q.text;$('#fOpts').value=q.options.join('\n');fillOk();$('#fOk').value=Number.isInteger(q.correct)?q.correct:'';$('#formH').textContent='Editar pregunta';$('#fSave').textContent='Guardar cambios';$('#fCancel').classList.remove('hide');$('#qForm').scrollIntoView({behavior:'smooth'})}
-  if(b.dataset.del)adminDo('delete',{id:+b.dataset.del},'Pregunta borrada');
-  if(b.dataset.up)adminDo('up',{id:+b.dataset.up},'Orden actualizado ✓');
+  if(b.dataset.ed){const s=adminSeries.find(x=>x.id===+b.dataset.ed);editId=s.id;$('#fName').value=s.name;$('#fPlat').value=s.platform;$('#fYear').value=s.year||'';$('#formH').textContent='Editar serie';$('#fSave').textContent='Guardar cambios';$('#fCancel').classList.remove('hide');$('#sForm').scrollIntoView({behavior:'smooth'})}
+  if(b.dataset.tg)adminDo('toggle',{id:+b.dataset.tg});
+  if(b.dataset.del){
+    if(pendingDel===b.dataset.del){pendingDel=null;adminDo('delete',{id:+b.dataset.del},'Serie borrada')}
+    else{pendingDel=b.dataset.del;b.textContent='¿Seguro? Toca otra vez';setTimeout(()=>{if(pendingDel===b.dataset.del){pendingDel=null;b.textContent='Borrar'}},4000)}
+  }
 });
 $('#saveMeta').onclick=()=>adminDo('meta',{title:$('#fTitle').value,subtitle:$('#fSub').value},'Título guardado ✓');
 $('#dlCsv').onclick=async()=>{
   try{const d=await adm('export');
-    const blob=new Blob(['﻿'+d.csv],{type:'text/csv;charset=utf-8'});
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='votos-trivia.csv';document.body.appendChild(a);a.click();a.remove();
-    ast(d.count+' votos descargados ✓');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+d.csv],{type:'text/csv;charset=utf-8'}));a.download='duelos-series.csv';document.body.appendChild(a);a.click();a.remove();
+    ast(d.count+' duelos descargados ✓');
   }catch(e){ast('Error: '+e.message)}
 };
-$('#resetVotes').onclick=()=>$('#confirmBox').classList.remove('hide');
+$('#resetBtn').onclick=()=>$('#confirmBox').classList.remove('hide');
 $('#noReset').onclick=()=>$('#confirmBox').classList.add('hide');
-$('#yesReset').onclick=()=>{$('#confirmBox').classList.add('hide');adminDo('reset',{},'Votos borrados')};
+$('#yesReset').onclick=()=>{$('#confirmBox').classList.add('hide');adminDo('reset',{},'Partidas borradas')};
 
+/* ---------- Arranque ---------- */
+$('#alias').value=store.get('duelo-alias')||'';
 route();
-refresh();
-setInterval(()=>{if(!document.hidden&&!voting)loadResults().then(render).catch(()=>{})},5000);
-setInterval(()=>{if(!document.hidden)refresh()},30000);
+(async()=>{
+  try{await loadSeries()}catch(e){$('#startBtn').textContent='Sin conexión';$('#status').textContent='No se pudo cargar el juego: '+e.message;return}
+  // Retoma una partida a medias si las series siguen existiendo.
+  try{const g=JSON.parse(store.get('duelo-partida')||'null');if(g&&g.order.every(id=>byId[id])){game=g;if(g.duels.length>=g.order.length-1)finish(g.duels[g.duels.length-1].w);else{show('sDuel');renderDuel()}}else{store.del('duelo-partida')}}catch(e){}
+  renderStart();
+  await loadResults();
+})();
+setInterval(()=>{if(!document.hidden&&location.hash==='#resultados')loadResults()},10000);
 }
 </script>
 </body>
