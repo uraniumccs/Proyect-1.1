@@ -5,8 +5,12 @@ import { sql, ensure, send, fail, body, cleanText, validImage } from './_db.js';
 import { timingSafeEqual } from 'node:crypto';
 
 function isAdmin(req) {
-  const real = process.env.ADMIN_PASSWORD || '';
-  const given = String(req.headers['x-admin-password'] || '');
+  // Se ignoran espacios al inicio o al final, que suelen colarse al copiar y pegar.
+  const real = (process.env.ADMIN_PASSWORD || '').trim();
+  // La página la envía codificada para que funcionen ñ, tildes y otros caracteres.
+  let given = String(req.headers['x-admin-password'] || '');
+  try { given = decodeURIComponent(given); } catch { /* se usa tal cual */ }
+  given = given.trim();
   if (!real) return false;
   const a = Buffer.from(real), b = Buffer.from(given);
   return a.length === b.length && timingSafeEqual(a, b);
@@ -50,7 +54,7 @@ const csvCell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { error: 'Método no permitido' });
-  if (!process.env.ADMIN_PASSWORD) return send(res, 500, { error: 'Falta la variable ADMIN_PASSWORD en Vercel.' });
+  if (!(process.env.ADMIN_PASSWORD || '').trim()) return send(res, 500, { error: 'Falta la variable ADMIN_PASSWORD en Vercel.' });
   if (!isAdmin(req)) return send(res, 401, { error: 'Contraseña incorrecta' });
   try {
     await ensure();

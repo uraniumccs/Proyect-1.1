@@ -268,7 +268,7 @@ async function api(path,opts={}){
   if(!r.ok)throw new Error(d.error||('Error '+r.status));
   return d;
 }
-const adm=(action,data={})=>api('/api/admin',{method:'POST',headers:{'x-admin-password':pw},body:JSON.stringify({action,...data})});
+const adm=(action,data={})=>api('/api/admin',{method:'POST',headers:{'x-admin-password':encodeURIComponent(pw.trim())},body:JSON.stringify({action,...data})});
 
 // Solo enlaces https sin caracteres que rompan el CSS (el servidor valida lo mismo).
 const okImg=u=>typeof u==='string'&&/^https:\/\/[^\s"'()\\<>]+$/.test(u);
