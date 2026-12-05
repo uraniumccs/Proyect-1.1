@@ -76,6 +76,8 @@ input,select{width:100%;margin-top:6px;padding:11px 13px;border-radius:12px;bord
   box-shadow:0 20px 40px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.12);display:flex;flex-direction:column;justify-content:flex-end;gap:8px;
   transition:transform .25s,box-shadow .25s,opacity .35s}
 button.card:hover{transform:translateY(-6px) rotate(-.5deg);box-shadow:0 28px 50px rgba(0,0,0,.55),inset 0 0 0 2px var(--y)}
+.card.img{background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,transparent 22%,transparent 45%,rgba(0,0,0,.9) 100%),var(--img) center 18%/cover no-repeat,var(--c)}
+.card.img .big{display:none}
 .card .big{position:absolute;right:-6%;top:-10%;font-size:clamp(180px,26vw,280px);font-weight:900;line-height:1;opacity:.13;pointer-events:none}
 .card .plat{position:absolute;top:16px;left:16px;padding:5px 11px;border-radius:999px;background:rgba(0,0,0,.35);font-weight:800;font-size:14px}
 .card .crown{position:absolute;top:16px;right:16px;padding:5px 11px;border-radius:999px;background:var(--y);color:#17130a;font-weight:800;font-size:13px}
@@ -87,7 +89,7 @@ button.card:hover{transform:translateY(-6px) rotate(-.5deg);box-shadow:0 28px 50
 @keyframes in{from{opacity:0;transform:translateY(-30px) scale(.95)}}
 .hint{text-align:center;margin-top:16px}
 @media(hover:none){.hint{display:none}}
-@media(max-width:640px){.arena{grid-template-columns:1fr;gap:0}.vs{margin:-14px auto;position:relative;z-index:2;width:52px;height:52px;font-size:18px}.card{height:clamp(190px,30vh,260px)}}
+@media(max-width:640px){.arena{grid-template-columns:1fr;gap:0}.vs{margin:-14px auto;position:relative;z-index:2;width:52px;height:52px;font-size:18px}.card{height:clamp(210px,33vh,300px)}}
 
 .final{text-align:center}
 .final h2{font-size:clamp(28px,4.6vw,44px);margin:6px 0 18px}
@@ -180,7 +182,15 @@ td.nm{display:flex;align-items:center;gap:8px}td.nm .dot{flex:none;margin:0}
 .slist{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .slist li{display:flex;gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;flex-wrap:wrap}
 .slist li.off{opacity:.5}
-.slist .tx{flex:1 1 220px}
+.slist .tx{flex:1 1 180px}
+.slist .mini{width:40px;height:60px;border-radius:6px;flex:none;background:var(--c) center/cover no-repeat}
+.imgrow{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.thumb{width:84px;height:126px;border-radius:10px;flex:none;background:var(--panel) center/cover no-repeat;border:1px dashed var(--line);display:grid;place-items:center;color:var(--soft);font-size:12px;text-align:center}
+.thumb.has{border:0}
+.picks2{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.picks2 button{padding:0;min-height:0;background:none;color:var(--ink);text-align:left;font-weight:500;font-size:13px;border-radius:10px}
+.picks2 span{display:block;aspect-ratio:2/3;border-radius:10px;background:var(--panel) center/cover no-repeat;margin-bottom:4px}
+.picks2 button:hover span{outline:3px solid var(--y)}
 .slist button{min-height:40px;padding:0 12px}
 </style>
 <section id="v-admin" class="panel adm hide">
@@ -203,9 +213,18 @@ td.nm{display:flex;align-items:center;gap:8px}td.nm .dot{flex:none;margin:0}
         <label>Plataforma<input id="fPlat" maxlength="40" list="platList" placeholder="HBO, Netflix…"></label>
         <label>Año<input id="fYear" type="number" min="1940" max="2100" inputmode="numeric"></label>
       </div>
+      <div class="imgrow">
+        <div class="thumb" id="fThumb" aria-hidden="true"></div>
+        <div style="flex:1 1 240px">
+          <label>Imagen (enlace https)<input id="fImg" maxlength="500" inputmode="url" placeholder="https://image.tmdb.org/t/p/w500/…"></label>
+          <div class="acts" style="margin-top:10px"><button class="sec" type="button" id="fFind">Buscar póster en TMDB</button><button class="sec" type="button" id="fClear">Quitar imagen</button></div>
+        </div>
+      </div>
+      <div class="picks2 hide" id="fResults"></div>
       <datalist id="platList"><option>HBO</option><option>Netflix</option><option>Paramount</option><option>Prime Video</option><option>Disney+</option><option>Apple TV+</option><option>AMC</option><option>Star+</option></datalist>
       <div class="acts"><button class="pri" type="submit" id="fSave">Agregar serie</button><button class="sec hide" type="button" id="fCancel">Cancelar edición</button></div>
     </form>
+    <div class="acts" style="margin-bottom:12px"><button class="sec" id="autofill">Completar imágenes que faltan</button><span class="note">Busca en TMDB un póster para cada serie sin imagen.</span></div>
     <p class="note" style="margin-bottom:10px">“Ocultar” saca una serie de las próximas partidas sin borrar los votos que ya tiene. “Borrar” elimina también las partidas donde aparecía.</p>
     <ul class="slist" id="sList"></ul>
     <div class="form" style="margin-top:22px">
@@ -222,8 +241,9 @@ td.nm{display:flex;align-items:center;gap:8px}td.nm .dot{flex:none;margin:0}
 <style>
 footer{text-align:center;padding:0 0 30px}
 footer a{color:var(--soft);font-size:14px}
+footer p{color:var(--soft);font-size:13px;margin:10px auto 0;max-width:520px;padding:0 16px}
 </style>
-<footer><a href="#admin">Panel del anfitrión</a></footer>
+<footer><a href="#admin">Panel del anfitrión</a><p>Imágenes de las series: <a href="https://www.themoviedb.org" rel="noopener">TMDB</a>. Este sitio usa la API de TMDB, pero TMDB no lo avala ni lo certifica.</p></footer>
 
 <script>
 {
@@ -250,9 +270,13 @@ async function api(path,opts={}){
 }
 const adm=(action,data={})=>api('/api/admin',{method:'POST',headers:{'x-admin-password':pw},body:JSON.stringify({action,...data})});
 
+// Solo enlaces https sin caracteres que rompan el CSS (el servidor valida lo mismo).
+const okImg=u=>typeof u==='string'&&/^https:\/\/[^\s"'()\\<>]+$/.test(u);
+const preload=new Set();
+function warm(s){if(s&&okImg(s.image)&&!preload.has(s.image)){preload.add(s.image);const i=new Image();i.src=s.image}}
 function cardHTML(s,{tag='button',cls='',crown=''}={}){
-  const c=color(s.platform),first=(s.name||'?').trim().charAt(0).toUpperCase();
-  return '<'+tag+' class="card '+cls+'" data-id="'+s.id+'" style="--c:'+c+'"'+(tag==='button'?' aria-label="Elegir '+esc(s.name)+'"':'')+'>'+
+  const c=color(s.platform),first=(s.name||'?').trim().charAt(0).toUpperCase(),img=okImg(s.image);
+  return '<'+tag+' class="card '+cls+(img?' img':'')+'" data-id="'+s.id+'" style="--c:'+c+(img?';--img:url('+s.image+')':'')+'"'+(tag==='button'?' aria-label="Elegir '+esc(s.name)+'"':'')+'>'+
     '<span class="big" aria-hidden="true">'+esc(first)+'</span>'+
     (s.platform?'<span class="plat">'+esc(s.platform)+'</span>':'')+
     (crown?'<span class="crown">'+esc(crown)+'</span>':'')+
@@ -286,6 +310,7 @@ $('#startBtn').onclick=()=>{
   store.set('duelo-alias',alias);
   const order=series.map(s=>s.id).sort(()=>Math.random()-.5);
   game={order,next:2,left:order[0],right:order[1],duels:[],streak:{}};
+  order.slice(0,4).forEach(id=>warm(byId[id]));
   saveGame();show('sDuel');renderDuel();
 };
 
@@ -298,6 +323,8 @@ function renderDuel(enter){
   $('#meter').style.width=(done*100/total)+'%';
   const side=id=>{const s=byId[id],k=game.streak[id]||0;return cardHTML(s,{cls:enter===id?'in':'',crown:k?(k===1?'Ganó 1 duelo':'Ganó '+k+' seguidos'):''})};
   $('#arena').innerHTML=side(game.left)+'<div class="vs" aria-hidden="true">VS</div>'+side(game.right);
+  // Carga por adelantado las imágenes de las próximas dos series.
+  warm(byId[game.order[game.next]]);warm(byId[game.order[game.next+1]]);
 }
 function choose(id){
   if(busy||!game)return;
@@ -394,18 +421,46 @@ async function openAdmin(){
 }
 $('#login').addEventListener('submit',e=>{e.preventDefault();pw=$('#pw').value;try{sessionStorage.setItem('duelo-admin',pw)}catch(_){}$('#loginMsg').textContent='Verificando…';openAdmin()});
 function renderAdmin(){
-  $('#sList').innerHTML=adminSeries.map(s=>'<li class="'+(s.active?'':'off')+'"><span class="dot" style="background:'+color(s.platform)+'"></span><span class="tx"><b>'+esc(s.name)+'</b> <span class="note">'+esc([s.platform,s.year].filter(Boolean).join(' · '))+' · '+s.votes+(s.votes===1?' voto':' votos')+(s.active?'':' · oculta')+'</span></span><button class="sec" data-ed="'+s.id+'">Editar</button><button class="sec" data-tg="'+s.id+'">'+(s.active?'Ocultar':'Mostrar')+'</button><button class="danger" data-del="'+s.id+'">Borrar</button></li>').join('')||'<li class="note">Sin series todavía.</li>';
+  $('#sList').innerHTML=adminSeries.map(s=>'<li class="'+(s.active?'':'off')+'"><span class="mini" style="--c:'+color(s.platform)+(okImg(s.image)?';background-image:url('+s.image+')':'')+'" aria-hidden="true"></span><span class="tx"><b>'+esc(s.name)+'</b> <span class="note">'+esc([s.platform,s.year].filter(Boolean).join(' · '))+' · '+s.votes+(s.votes===1?' voto':' votos')+(s.active?'':' · oculta')+'</span></span><button class="sec" data-ed="'+s.id+'">Editar</button><button class="sec" data-tg="'+s.id+'">'+(s.active?'Ocultar':'Mostrar')+'</button><button class="danger" data-del="'+s.id+'">Borrar</button></li>').join('')||'<li class="note">Sin series todavía.</li>';
 }
 async function adminDo(action,data,msg){
   ast('Guardando…');
   try{await adm(action,data);await openAdmin();ast(msg||'Listo ✓');await loadSeries();renderStart()}
   catch(e){ast('Error: '+e.message)}
 }
-const resetForm=()=>{editId=null;$('#sForm').reset();$('#formH').textContent='Agregar serie';$('#fSave').textContent='Agregar serie';$('#fCancel').classList.add('hide')};
+function showThumb(){
+  const u=$('#fImg').value.trim(),t=$('#fThumb');
+  if(okImg(u)){t.style.backgroundImage='url('+u+')';t.classList.add('has');t.textContent=''}
+  else{t.style.backgroundImage='';t.classList.remove('has');t.textContent=u?'Enlace no válido':'Sin imagen'}
+}
+$('#fImg').addEventListener('input',showThumb);
+$('#fClear').onclick=()=>{$('#fImg').value='';showThumb()};
+$('#fFind').onclick=async()=>{
+  const q=$('#fName').value.trim(),box=$('#fResults');
+  if(!q){ast('Escribe primero el nombre de la serie.');$('#fName').focus();return}
+  ast('Buscando en TMDB…');
+  try{
+    const d=await adm('tmdb',{query:q});
+    ast(d.results.length?'Toca el póster correcto.':'No encontré pósters con ese nombre. Prueba con el nombre en inglés.');
+    box.innerHTML=d.results.filter(r=>okImg(r.image)).map(r=>'<button type="button" data-img="'+esc(r.image)+'"><span style="background-image:url('+r.image+')"></span>'+esc(r.name)+(r.year?' · '+esc(r.year):'')+'</button>').join('');
+    box.classList.toggle('hide',!d.results.length);
+  }catch(e){ast('Error: '+e.message);box.classList.add('hide')}
+};
+$('#fResults').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#fImg').value=b.dataset.img;showThumb();$('#fResults').classList.add('hide');ast('Imagen elegida. Guarda la serie para aplicarla.')});
+$('#autofill').onclick=async()=>{
+  const b=$('#autofill');b.disabled=true;ast('Buscando pósters en TMDB… puede tardar unos segundos.');
+  try{const d=await adm('autofill');await openAdmin();await loadSeries();renderStart();
+    ast(d.filled+(d.filled===1?' imagen agregada':' imágenes agregadas')+(d.notFound.length?'. Sin resultado: '+d.notFound.join(', '):'')+'.')}
+  catch(e){ast('Error: '+e.message)}
+  b.disabled=false;
+};
+const resetForm=()=>{editId=null;$('#sForm').reset();$('#fResults').classList.add('hide');showThumb();$('#formH').textContent='Agregar serie';$('#fSave').textContent='Agregar serie';$('#fCancel').classList.add('hide')};
 $('#fCancel').onclick=resetForm;
 $('#sForm').addEventListener('submit',async e=>{
   e.preventDefault();
-  const data={name:$('#fName').value,platform:$('#fPlat').value,year:$('#fYear').value};
+  const img=$('#fImg').value.trim();
+  if(img&&!okImg(img)){ast('La imagen debe ser un enlace que empiece con https://');return}
+  const data={name:$('#fName').value,platform:$('#fPlat').value,year:$('#fYear').value,image:img};
   if(editId)data.id=editId;
   await adminDo(editId?'update':'create',data,editId?'Serie actualizada ✓':'Serie agregada ✓');
   resetForm();
@@ -413,7 +468,7 @@ $('#sForm').addEventListener('submit',async e=>{
 let pendingDel=null;
 $('#sList').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.ed){const s=adminSeries.find(x=>x.id===+b.dataset.ed);editId=s.id;$('#fName').value=s.name;$('#fPlat').value=s.platform;$('#fYear').value=s.year||'';$('#formH').textContent='Editar serie';$('#fSave').textContent='Guardar cambios';$('#fCancel').classList.remove('hide');$('#sForm').scrollIntoView({behavior:'smooth'})}
+  if(b.dataset.ed){const s=adminSeries.find(x=>x.id===+b.dataset.ed);editId=s.id;$('#fName').value=s.name;$('#fPlat').value=s.platform;$('#fYear').value=s.year||'';$('#fImg').value=s.image||'';showThumb();$('#fResults').classList.add('hide');$('#formH').textContent='Editar serie';$('#fSave').textContent='Guardar cambios';$('#fCancel').classList.remove('hide');$('#sForm').scrollIntoView({behavior:'smooth'})}
   if(b.dataset.tg)adminDo('toggle',{id:+b.dataset.tg});
   if(b.dataset.del){
     if(pendingDel===b.dataset.del){pendingDel=null;adminDo('delete',{id:+b.dataset.del},'Serie borrada')}
@@ -433,6 +488,7 @@ $('#yesReset').onclick=()=>{$('#confirmBox').classList.add('hide');adminDo('rese
 
 /* ---------- Arranque ---------- */
 $('#alias').value=store.get('duelo-alias')||'';
+showThumb();
 route();
 (async()=>{
   try{await loadSeries()}catch(e){$('#startBtn').textContent='Sin conexión';$('#status').textContent='No se pudo cargar el juego: '+e.message;return}

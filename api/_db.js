@@ -53,6 +53,8 @@ async function init() {
     active BOOLEAN NOT NULL DEFAULT true,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
   )`;
+  // v3: imagen de cada serie (enlace https a un póster).
+  await sql`ALTER TABLE series ADD COLUMN IF NOT EXISTS image_url TEXT`;
   await sql`CREATE TABLE IF NOT EXISTS players (
     id TEXT PRIMARY KEY,
     alias TEXT NOT NULL DEFAULT '',
@@ -106,6 +108,8 @@ export function body(req) {
 
 export const validPlayer = id => typeof id === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(id);
 export const cleanText = (s, max) => String(s ?? '').trim().slice(0, max);
+// Solo enlaces https sin caracteres que puedan romper el CSS o el HTML.
+export const validImage = u => typeof u === 'string' && u.length <= 500 && /^https:\/\/[^\s"'()\\<>]+$/.test(u);
 export const intArray = a => '{' + a.map(n => Number(n) | 0).join(',') + '}';
 
 export async function getMeta() {

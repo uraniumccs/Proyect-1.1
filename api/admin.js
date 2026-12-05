@@ -1,6 +1,7 @@
 // POST /api/admin  (encabezado x-admin-password = variable ADMIN_PASSWORD de Vercel)
-// Acciones: check, list, create, update, toggle, delete, meta, export, reset
-import { sql, ensure, send, fail, body, cleanText } from './_db.js';
+// Acciones: check, list, create, update, toggle, delete, meta, export, reset,
+//           tmdb (buscar pósters), autofill (completar imágenes que faltan)
+import { sql, ensure, send, fail, body, cleanText, validImage } from './_db.js';
 import { timingSafeEqual } from 'node:crypto';
 
 function isAdmin(req) {
@@ -17,10 +18,34 @@ function readSeries(b) {
   const year = b.year === '' || b.year === null || b.year === undefined ? null : Number(b.year);
   if (!name) throw new UserError('Escribe el nombre de la serie.');
   if (year !== null && !(Number.isInteger(year) && year >= 1940 && year <= 2100)) throw new UserError('El año no es válido.');
-  return { name, platform, year };
+  const image = cleanText(b.image, 500) || null;
+  if (image && !validImage(image)) throw new UserError('La imagen debe ser un enlace que empiece con https://');
+  return { name, platform, year, image };
 }
 
 class UserError extends Error {}
+
+// Busca series en TMDB (themoviedb.org). Acepta la "API Key" corta o el "Read Access Token" largo.
+async function tmdbSearch(query) {
+  const key = (process.env.TMDB_API_KEY || '').trim();
+  if (!key) throw new UserError('Falta la variable TMDB_API_KEY en Vercel. El README explica cómo obtenerla gratis.');
+  const u = new URL('https://api.themoviedb.org/3/search/tv');
+  u.searchParams.set('query', query);
+  u.searchParams.set('language', 'es-ES');
+  u.searchParams.set('include_adult', 'false');
+  const headers = { accept: 'application/json' };
+  if (key.length > 40) headers.Authorization = 'Bearer ' + key;
+  else u.searchParams.set('api_key', key);
+  const r = await fetch(u, { headers });
+  if (r.status === 401) throw new UserError('La clave de TMDB no es válida. Revisa TMDB_API_KEY en Vercel.');
+  if (!r.ok) throw new UserError('TMDB respondió con un error (' + r.status + '). Intenta de nuevo en un rato.');
+  const d = await r.json();
+  return (d.results || []).filter(x => x.poster_path).slice(0, 8).map(x => ({
+    name: x.name || x.original_name || '',
+    year: (x.first_air_date || '').slice(0, 4),
+    image: 'https://image.tmdb.org/t/p/w500' + x.poster_path,
+  }));
+}
 const csvCell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
 
 export default async function handler(req, res) {
@@ -37,7 +62,7 @@ export default async function handler(req, res) {
         return send(res, 200, { ok: true });
 
       case 'list': {
-        const rows = await sql`SELECT s.id, s.name, s.platform, s.year, s.active,
+        const rows = await sql`SELECT s.id, s.name, s.platform, s.year, s.active, s.image_url AS image,
             (SELECT count(*)::int FROM games g WHERE g.winner_id = s.id) AS votes
           FROM series s ORDER BY s.platform, s.name`;
         const [{ players }] = await sql`SELECT count(*)::int AS players FROM games`;
@@ -46,14 +71,33 @@ export default async function handler(req, res) {
 
       case 'create': {
         const s = readSeries(b);
-        await sql`INSERT INTO series (name, platform, year) VALUES (${s.name}, ${s.platform}, ${s.year})`;
+        await sql`INSERT INTO series (name, platform, year, image_url) VALUES (${s.name}, ${s.platform}, ${s.year}, ${s.image})`;
         return send(res, 200, { ok: true });
       }
 
       case 'update': {
         const s = readSeries(b);
-        await sql`UPDATE series SET name = ${s.name}, platform = ${s.platform}, year = ${s.year} WHERE id = ${id}`;
+        await sql`UPDATE series SET name = ${s.name}, platform = ${s.platform}, year = ${s.year}, image_url = ${s.image} WHERE id = ${id}`;
         return send(res, 200, { ok: true });
+      }
+
+      case 'tmdb': {
+        const q = cleanText(b.query, 80);
+        if (!q) throw new UserError('Escribe el nombre de la serie para buscar.');
+        return send(res, 200, { results: await tmdbSearch(q) });
+      }
+
+      case 'autofill': {
+        // Pone el primer póster encontrado (prefiriendo el del mismo año) a cada serie sin imagen.
+        const missing = await sql`SELECT id, name, year FROM series WHERE image_url IS NULL OR image_url = '' ORDER BY id LIMIT 40`;
+        let filled = 0; const notFound = [];
+        for (const s of missing) {
+          const found = await tmdbSearch(s.name);
+          const pick = found.find(f => s.year && f.year === String(s.year)) || found[0];
+          if (pick) { await sql`UPDATE series SET image_url = ${pick.image} WHERE id = ${s.id}`; filled++; }
+          else notFound.push(s.name);
+        }
+        return send(res, 200, { filled, notFound });
       }
 
       case 'toggle':

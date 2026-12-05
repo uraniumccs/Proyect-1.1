@@ -15,7 +15,7 @@ export default async function handler(req, res) {
     if (!me.length) return send(res, 200, { played: false, players, alias });
 
     // Cuántas personas eligieron cada serie como su favorita.
-    const champions = await sql`SELECT s.id, s.name, s.platform, s.year, count(g.player_id)::int AS votes
+    const champions = await sql`SELECT s.id, s.name, s.platform, s.year, s.image_url AS image, count(g.player_id)::int AS votes
       FROM series s LEFT JOIN games g ON g.winner_id = s.id
       GROUP BY s.id HAVING s.active OR count(g.player_id) > 0
       ORDER BY votes DESC, s.name`;

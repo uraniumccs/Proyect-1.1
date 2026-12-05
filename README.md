@@ -46,9 +46,23 @@ Desde ahí, cada vez que se sube una versión nueva a GitHub, Vercel actualiza l
 
 Las 16 series iniciales son solo un punto de partida: cámbialas a gusto.
 
+## Imágenes de las series (TMDB)
+
+Cada serie puede tener un póster. Se guarda solo el **enlace** a la imagen; la imagen se muestra directo desde TMDB (themoviedb.org), que permite este uso con su API gratuita y pide mostrar su crédito (ya está en el pie de la página).
+
+**Obtener la clave gratis (una vez):**
+1. Crea una cuenta en https://www.themoviedb.org/signup y confirma tu correo.
+2. Entra a https://www.themoviedb.org/settings/api y solicita una clave de API (uso personal / no comercial). Copia la **API Key** (o el **API Read Access Token**, sirve cualquiera de los dos).
+3. En Vercel → tu proyecto → **Settings → Environment Variables**, agrega `TMDB_API_KEY` con esa clave y vuelve a publicar (**Deployments → ⋯ → Redeploy**).
+
+**Usarla:**
+- En el Panel del anfitrión, pulsa **Completar imágenes que faltan**: busca un póster para cada serie sin imagen (prefiere el del mismo año).
+- Para cambiar uno: **Editar** → **Buscar póster en TMDB** → toca el correcto → **Guardar cambios**.
+- También puedes pegar cualquier enlace de imagen que empiece con `https://`. Sin imagen, la tarjeta usa el color de la plataforma.
+
 ## Base de datos
 
-Tablas: `series`, `players` (nombres), `games` (la serie final de cada jugador), `duels` (cada elección: ganadora y descartada), `settings` (título). Para verlas: Vercel → **Storage** → tu base Neon → **Open in Neon** → editor SQL.
+Tablas: `series` (con `image_url`), `players` (nombres), `games` (la serie final de cada jugador), `duels` (cada elección: ganadora y descartada), `settings` (título). Para verlas: Vercel → **Storage** → tu base Neon → **Open in Neon** → editor SQL.
 
 ```sql
 -- Favorita de cada jugador
